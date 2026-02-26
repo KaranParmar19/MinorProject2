@@ -11,6 +11,12 @@ A full-stack web application that allows users to share anonymous confessions sa
 - **Real-time Feed**: The confession feed auto-refreshes to show the latest entries.
 - **Responsive Design**: Mobile-friendly UI built with modern CSS.
 
+## Screenshots
+| Login Area | Feed Area |
+| --- | --- |
+| ![Welcome Login Area](screenshots/login1.png) | ![Confession Feed](screenshots/feed.png) |
+| ![Manual Login/Signup](screenshots/login2.png) | ![Post Confession](screenshots/post.png) |
+
 ## Technology Stack
 
 - **Frontend**: HTML5, CSS3, Vanilla JavaScript
