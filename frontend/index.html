@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anonymous Confession Wall</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div id="app">
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="nav-container">
+        <div class="nav-logo">🗣️ Confession Wall</div>
+        <div class="nav-menu">
+          <div id="userInfo" class="user-info hidden">
+            <span id="userName"></span>
+            <button id="logoutBtn" class="btn btn-secondary">Logout</button>
+          </div>
+          <div id="loginContainer">
+            <!-- Google Sign-In Button will be rendered here -->
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+      <!-- Login Page -->
+      <div id="loginPage" class="page">
+        <div class="login-container">
+          <h1>Welcome to Confession Wall</h1>
+          <p>Share your anonymous confessions safely with the community</p>
+          <div id="googleLoginButton" class="google-login-wrapper"></div>
+        </div>
+      </div>
+
+      <!-- Dashboard Page -->
+      <div id="dashboardPage" class="page hidden">
+        <!-- Confession Form -->
+        <div class="confession-form-container">
+          <h2>Share Your Confession</h2>
+          <form id="confessionForm">
+            <textarea
+              id="confessionText"
+              placeholder="Write your anonymous confession here... (be respectful!)"
+              rows="5"
+              required
+            ></textarea>
+            <input
+              type="password"
+              id="secretCode"
+              placeholder="Enter a secret code (min 4 characters) to edit/delete later"
+              minlength="4"
+              required
+            />
+            <button type="submit" class="btn btn-primary">Post Confession</button>
+          </form>
+        </div>
+
+        <!-- Confessions Feed -->
+        <div class="confessions-container">
+          <h2>Confessions Feed</h2>
+          <div id="confessionsFeed" class="feed">
+            <!-- Confessions will be loaded here -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="/js/config.js"></script>
+  <script src="/js/api.js"></script>
+  <script async defer src="https://accounts.google.com/gsi/client"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
