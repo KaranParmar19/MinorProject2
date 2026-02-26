@@ -142,37 +142,33 @@ function createConfessionCard(confession) {
     <div class="confession-header">
       <div class="confession-timestamp">${formatDate(confession.createdAt)}</div>
       <div class="confession-actions">
-        ${
-          isOwner
-            ? `
+        ${isOwner
+      ? `
           <button class="btn btn-small btn-secondary" onclick="editConfession('${confession._id}')">Edit</button>
           <button class="btn btn-small btn-secondary" onclick="deleteConfession('${confession._id}')">Delete</button>
         `
-            : ''
-        }
+      : ''
+    }
       </div>
     </div>
     <div class="confession-text">${escapeHtml(confession.text)}</div>
     <div class="reactions-container">
-      <button class="reaction-btn ${
-        hasUserReacted(confession, 'like')
-          ? 'active'
-          : ''
-      }" onclick="toggleReaction('${confession._id}', 'like')">
+      <button class="reaction-btn ${hasUserReacted(confession, 'like')
+      ? 'active'
+      : ''
+    }" onclick="toggleReaction('${confession._id}', 'like')">
         👍 <span class="reaction-count">${confession.reactions.like || 0}</span>
       </button>
-      <button class="reaction-btn ${
-        hasUserReacted(confession, 'love')
-          ? 'active'
-          : ''
-      }" onclick="toggleReaction('${confession._id}', 'love')">
+      <button class="reaction-btn ${hasUserReacted(confession, 'love')
+      ? 'active'
+      : ''
+    }" onclick="toggleReaction('${confession._id}', 'love')">
         ❤️ <span class="reaction-count">${confession.reactions.love || 0}</span>
       </button>
-      <button class="reaction-btn ${
-        hasUserReacted(confession, 'laugh')
-          ? 'active'
-          : ''
-      }" onclick="toggleReaction('${confession._id}', 'laugh')">
+      <button class="reaction-btn ${hasUserReacted(confession, 'laugh')
+      ? 'active'
+      : ''
+    }" onclick="toggleReaction('${confession._id}', 'laugh')">
         😂 <span class="reaction-count">${confession.reactions.laugh || 0}</span>
       </button>
     </div>
@@ -265,47 +261,119 @@ async function deleteConfession(confessionId) {
 }
 
 function setupEventListeners() {
+  // Setup Auth Tabs
+  const tabLogin = document.getElementById('tab-login');
+  const tabSignup = document.getElementById('tab-signup');
+  const loginFormContainer = document.getElementById('manual-login-form');
+  const signupFormContainer = document.getElementById('manual-signup-form');
+
+  if (tabLogin && tabSignup) {
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabSignup.classList.remove('active');
+      loginFormContainer.classList.add('active');
+      signupFormContainer.classList.remove('active');
+    });
+
+    tabSignup.addEventListener('click', () => {
+      tabSignup.classList.add('active');
+      tabLogin.classList.remove('active');
+      signupFormContainer.classList.add('active');
+      loginFormContainer.classList.remove('active');
+    });
+  }
+
+  // Manual Login Submisison
+  const loginForm = document.getElementById('loginForm');
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('loginEmail').value;
+      const password = document.getElementById('loginPassword').value;
+
+      try {
+        const data = await API.login(email, password);
+        currentUser = data.user;
+        showDashboard();
+        await loadConfessions();
+        showMessage(data.message, 'success');
+        loginForm.reset();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      }
+    });
+  }
+
+  // Manual Signup Submission
+  const signupForm = document.getElementById('signupForm');
+  if (signupForm) {
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('signupName').value;
+      const email = document.getElementById('signupEmail').value;
+      const password = document.getElementById('signupPassword').value;
+
+      try {
+        const data = await API.register(name, email, password);
+        currentUser = data.user;
+        showDashboard();
+        await loadConfessions();
+        showMessage(data.message, 'success');
+        signupForm.reset();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      }
+    });
+  }
+
   // Confession form submission
-  document.getElementById('confessionForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
+  const confessionForm = document.getElementById('confessionForm');
+  if (confessionForm) {
+    confessionForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-    if (!currentUser) {
-      showMessage('Please login first', 'error');
-      return;
-    }
+      if (!currentUser) {
+        showMessage('Please login first', 'error');
+        return;
+      }
 
-    const text = document.getElementById('confessionText').value;
-    const secretCode = document.getElementById('secretCode').value;
+      const text = document.getElementById('confessionText').value;
+      const secretCode = document.getElementById('secretCode').value;
 
-    if (secretCode.length < 4) {
-      showMessage('Secret code must be at least 4 characters', 'error');
-      return;
-    }
+      if (secretCode.length < 4) {
+        showMessage('Secret code must be at least 4 characters', 'error');
+        return;
+      }
 
-    try {
-      await API.createConfession(text, secretCode);
-      showMessage('Confession posted successfully!', 'success');
-      document.getElementById('confessionForm').reset();
-      await loadConfessions();
-    } catch (error) {
-      showMessage(error.message, 'error');
-    }
-  });
+      try {
+        await API.createConfession(text, secretCode);
+        showMessage('Confession posted successfully!', 'success');
+        document.getElementById('confessionForm').reset();
+        await loadConfessions();
+      } catch (error) {
+        showMessage(error.message, 'error');
+      }
+    });
+  }
 
   // Logout button
-  document.getElementById('logoutBtn').addEventListener('click', async () => {
-    try {
-      await API.logout();
-      currentUser = null;
-      allConfessions = [];
-      showLogin();
-      initializeGoogleLogin();
-      showMessage('Logged out successfully', 'success');
-    } catch (error) {
-      showMessage('Logout failed', 'error');
-    }
-  });
+  const logoutBtn = document.getElementById('logoutBtn');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', async () => {
+      try {
+        await API.logout();
+        currentUser = null;
+        allConfessions = [];
+        showLogin();
+        initializeGoogleLogin();
+        showMessage('Logged out successfully', 'success');
+      } catch (error) {
+        showMessage('Logout failed', 'error');
+      }
+    });
+  }
 }
+
 
 // Auto-refresh confessions every 10 seconds
 setInterval(() => {
